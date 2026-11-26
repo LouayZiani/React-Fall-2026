@@ -1,0 +1,55 @@
+- redux is an all-in-one state management sol'n that allows us to manage very complex apps --> complex to implements+ a lot of boiler-plate code == solution: redux toolkit
+what does redux toolkit do for our app? it helps us manage states == idea of creating a global state in app that can be passed and used in multiple components === called a store
+
+-- a Store is where we keep a state of our app.
+-even tho redux was originally designed to only use a single store, with newer versions, we re allowed to customize contexts and provide multiple stores
+
+- create a store.js file, and import configureStore, then we create the store:
+export const store = configureStore({
+	reducer: {
+
+	}
+})
+**reducers are functions that specify how the state of the app should change in response to an action. ==> takes two args : state and action
+**reducer should include all the parts of the app that contain some sort of state that we wanna manage
+
+////////////////
+- creating slice of our state:
+we import createSlice function. 
+example of a movie slice: we pass in name, the initialstate and the reducers: 
+const movieSlice = createSlice({
+	name: "movies",
+	initialState,
+	reducers: {
+		addMovie: (state, action) => {
+			state.movies.push(action.payload)
+		},
+		removeMovie: (state, action) => {
+			
+		}
+	}
+})
+
+we create an initial state object inside the movieSlice.js:
+const initialState = {
+	movies: [],
+	...
+
+in **reducers, we create functions, we call these functions whenever we wanna make some mutations or change to the state
+finally, we export the reducer functions: export const {addMovie, removeMovie} = movieSlice.actions;
+export default movieSlice.reducer;
+
+we import the movieReduceer in store.js, and we write inside reducers: movies: movieReducer
+
+
+
+/////////////////////////////
+inside main.jsx, we import the provider: import {Provider} from "react-redux"
+we pass <Provider> right around our app so it tells Redux that we want the whole app to have access to that store and all of its states and actions we're creating, and we pass in store in it:
+
+import {store} from "./store";
+<Provider store={store}> // if we dont pass the store we wont have access to the store
+<App />
+</Provider>
+
+--> this allows our whole app to have access to the redux state 
