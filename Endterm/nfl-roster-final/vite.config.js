@@ -39,7 +39,6 @@ function pwaServiceWorker() {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
-  // GitHub Pages serves the app from /<repo-name>/. Change it with VITE_BASE if the repo is called something else.
   const base = env.VITE_BASE || "/nfl-roster-final/";
   return {
     plugins: [react(), pwaServiceWorker()],
