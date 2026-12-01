@@ -5,7 +5,7 @@
 //   users/{uid}/reports/{id}         scouting reports   (secondary entity, full CRUD)
 //   users/{uid}/predictions/{gameId} game predictions   (third resource)
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, increment, orderBy, query, runTransaction, setDoc, updateDoc,
+  collection, deleteDoc, doc, getDoc, getDocs, increment, orderBy, query, runTransaction, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { ApiError } from './apiError';
@@ -35,7 +35,10 @@ const normalizeProfile = (uid, d) => ({
 export async function getProfile(uid, seed = {}) {
   const ref = doc(db, 'users', uid);
   const snap = await getDoc(ref);
-  if (snap.exists()) return normalizeProfile(uid, snap.data());
+  if (snap.exists()) {
+    await ensurePublicProfile(uid, snap.data());
+    return normalizeProfile(uid, snap.data());
+  }
 
   assertOnline();
   const fresh = {
@@ -45,6 +48,7 @@ export async function getProfile(uid, seed = {}) {
     createdAt: Date.now(),
   };
   await setDoc(ref, fresh);
+  await ensurePublicProfile(uid, fresh);
   return normalizeProfile(uid, fresh);
 }
 
@@ -208,13 +212,15 @@ export async function cancelPrediction(uid, id) {
   assertOnline();
   const userRef = doc(db, 'users', uid);
   const predRef = doc(db, 'users', uid, 'predictions', id);
+  const sharedRef = doc(db, 'users', uid, 'sharedPredictions', id);
   await runTransaction(db, async (tx) => {
-    const predSnap = await tx.get(predRef);
+    const [predSnap, sharedSnap] = await Promise.all([tx.get(predRef), tx.get(sharedRef)]);
     if (!predSnap.exists()) throw new ApiError('Prediction not found.', 404);
     const p = predSnap.data();
     if (p.status !== 'pending') throw new ApiError('This prediction is already settled.', 409);
     if (Date.now() >= Date.parse(p.kickoff)) throw new ApiError('Predictions are locked once the game kicks off.', 400);
     tx.delete(predRef);
+    if (sharedSnap.exists()) tx.delete(sharedRef);
     tx.update(userRef, { bankroll: increment(p.stake) });
   });
   return id;
@@ -228,7 +234,8 @@ export async function settlePrediction(uid, id, game) {
   const predRef = doc(db, 'users', uid, 'predictions', id);
 
   return runTransaction(db, async (tx) => {
-    const predSnap = await tx.get(predRef);
+    const sharedRef = doc(db, 'users', uid, 'sharedPredictions', id);
+    const [predSnap, sharedSnap] = await Promise.all([tx.get(predRef), tx.get(sharedRef)]);
     if (!predSnap.exists()) throw new ApiError('Prediction not found.', 404);
     const current = normalizePrediction(id, predSnap.data());
     if (current.status !== 'pending') return current;
@@ -237,7 +244,166 @@ export async function settlePrediction(uid, id, game) {
     if (!outcome) return current; // not final yet
     const settledAt = Date.now();
     tx.update(predRef, { ...outcome, settledAt });
+    if (sharedSnap.exists()) tx.update(sharedRef, { ...outcome, settledAt });
     if (outcome.payout > 0) tx.update(userRef, { bankroll: increment(outcome.payout) });
     return { ...current, ...outcome, settledAt };
   });
+}
+
+
+/* -------------------------- friends and shared picks -------------------------- */
+
+const publicProfileRef = (uid) => doc(db, 'publicProfiles', uid);
+const friendshipsCol = collection(db, 'friendships');
+const publicFriendCode = () => `NFL-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+const friendshipId = (a, b) => [String(a), String(b)].sort().join('_');
+
+async function ensurePublicProfile(uid, profile) {
+  const ref = publicProfileRef(uid);
+  const snap = await getDoc(ref);
+  if (snap.exists() && snap.data().friendCode) return snap.data();
+  const friendCode = publicFriendCode();
+  const displayName = (profile.email || 'NFL fan').split('@')[0].slice(0, 24);
+  const payload = { uid, friendCode, displayName, updatedAt: Date.now() };
+  await setDoc(ref, payload, { merge: true });
+  return payload;
+}
+
+export async function getMyPublicProfile(uid) {
+  const snap = await getDoc(publicProfileRef(uid));
+  if (!snap.exists()) {
+    const profile = await getProfile(uid);
+    const created = await getDoc(publicProfileRef(uid));
+    return created.exists() ? created.data() : ensurePublicProfile(uid, profile);
+  }
+  return snap.data();
+}
+
+export async function findPublicProfileByCode(code) {
+  const normalized = String(code || '').trim().toUpperCase();
+  if (!/^NFL-[A-Z0-9]{6}$/.test(normalized)) {
+    throw new ApiError('Enter a valid friend code, for example NFL-ABC123.', 400);
+  }
+  const snap = await getDocs(query(collection(db, 'publicProfiles'), where('friendCode', '==', normalized)));
+  if (snap.empty) throw new ApiError('No account was found with that friend code.', 404);
+  const result = snap.docs[0].data();
+  return { uid: result.uid, displayName: result.displayName, friendCode: result.friendCode };
+}
+
+export async function listFriendships(uid) {
+  const snap = await getDocs(query(friendshipsCol, where('participants', 'array-contains', uid)));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function sendFriendRequest(uid, targetUid) {
+  assertOnline();
+  if (!uid || !targetUid || uid === targetUid) throw new ApiError('You cannot add yourself.', 400);
+  const id = friendshipId(uid, targetUid);
+  const ref = doc(db, 'friendships', id);
+  const existing = await getDoc(ref);
+  if (existing.exists()) {
+    const status = existing.data().status;
+    if (status === 'accepted') throw new ApiError('You are already friends.', 409);
+    if (status === 'pending') throw new ApiError('A friend request already exists for this account.', 409);
+  }
+  const target = await getDoc(publicProfileRef(targetUid));
+  if (!target.exists()) throw new ApiError('This profile is no longer available.', 404);
+  const payload = {
+    participants: [uid, targetUid],
+    requesterUid: uid,
+    recipientUid: targetUid,
+    status: 'pending',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+  await setDoc(ref, payload);
+  return { id, ...payload };
+}
+
+export async function respondToFriendRequest(uid, id, accept) {
+  assertOnline();
+  const ref = doc(db, 'friendships', id);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) throw new ApiError('Friend request not found.', 404);
+  const current = snap.data();
+  if (current.recipientUid !== uid || current.status !== 'pending') {
+    throw new ApiError('This request can no longer be changed.', 409);
+  }
+  const status = accept ? 'accepted' : 'declined';
+  await updateDoc(ref, { status, updatedAt: Date.now() });
+  return { id, ...current, status, updatedAt: Date.now() };
+}
+
+export async function getPublicFriendProfiles(uids) {
+  const profiles = await Promise.all(uids.map(async (id) => {
+    const snap = await getDoc(publicProfileRef(id));
+    return snap.exists() ? snap.data() : { uid: id, displayName: 'NFL fan', friendCode: '' };
+  }));
+  return profiles;
+}
+
+export async function listFriendSharedPredictions(friendUid) {
+  const snap = await getDocs(query(
+    collection(db, 'users', friendUid, 'sharedPredictions'),
+    orderBy('createdAt', 'desc'),
+  ));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// Only a sanitized read-only snapshot is shared; stake, bankroll and private notes are never exposed.
+export async function setPredictionShared(uid, prediction, shouldShare) {
+  assertOnline();
+  const ref = doc(db, 'users', uid, 'sharedPredictions', prediction.id);
+  if (!shouldShare) {
+    await deleteDoc(ref);
+    return false;
+  }
+  const payload = {
+    ownerUid: uid,
+    gameId: prediction.gameId,
+    kickoff: prediction.kickoff,
+    week: prediction.week ?? null,
+    home: prediction.home,
+    away: prediction.away,
+    pickSide: prediction.pickSide,
+    status: prediction.status,
+    finalScore: prediction.finalScore ?? null,
+    createdAt: prediction.createdAt ?? Date.now(),
+    settledAt: prediction.settledAt ?? null,
+  };
+  await setDoc(ref, payload);
+  return true;
+}
+
+/* -------------------------------- player watchlist ------------------------------- */
+
+const watchlistCol = (uid) => collection(db, 'users', uid, 'watchlist');
+
+export async function listWatchlist(uid) {
+  const snap = await getDocs(query(watchlistCol(uid), orderBy('addedAt', 'desc')));
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+export async function addToWatchlist(uid, player) {
+  assertOnline();
+  const ref = doc(db, 'users', uid, 'watchlist', String(player.id));
+  const snap = await getDoc(ref);
+  if (snap.exists()) return { id: String(player.id), ...snap.data(), alreadyWatching: true };
+  const payload = {
+    playerId: String(player.id),
+    playerName: player.name,
+    playerTeam: player.team,
+    playerPosition: player.position,
+    jerseyNumber: player.number,
+    addedAt: Date.now(),
+    note: '',
+  };
+  await setDoc(ref, payload);
+  return { id: String(player.id), ...payload };
+}
+
+export async function removeFromWatchlist(uid, playerId) {
+  assertOnline();
+  await deleteDoc(doc(db, 'users', uid, 'watchlist', String(playerId)));
+  return String(playerId);
 }

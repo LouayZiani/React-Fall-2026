@@ -439,3 +439,47 @@ legend { font-weight: 700; padding: 0 0.4rem; }
   .profile-head { flex-direction: column; text-align: center; }
   .final-score { margin-left: 0; }
 }
+
+
+/* Friends, shared picks and player watchlist */
+.friend-section { margin: 1.5rem 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.friend-section h2 { margin-bottom: .7rem; }
+.friend-code-card { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+.friend-code-card > div { flex: 1 1 220px; }
+.friend-code-card h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
+.friend-code-card p { margin: 0; color: var(--muted); }
+.friend-code-card > strong { font-size: 1.35rem; letter-spacing: .08em; font-family: var(--font-head); }
+.friend-add-form { display: flex; align-items: end; gap: .75rem; flex-wrap: wrap; }
+.friend-add-form .field { flex: 1 1 220px; }
+.friend-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; padding: .8rem; background: #fff; border: 1px solid var(--line); border-radius: 9px; margin: .5rem 0; }
+.friend-row > div:first-child { display: flex; flex-direction: column; }
+.friend-row small { color: var(--muted); }
+.shared-picks, .watchlist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+.shared-pick-card, .watch-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1rem; min-width: 0; }
+.shared-pick-card h3 { margin: .6rem 0; }
+.shared-pick-card p { margin: .3rem 0; }
+.shared-pick-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.status-won { background: #d9f3e2; color: #155b30; }
+.status-lost { background: #f9dddd; color: #811d25; }
+.status-pending { background: #fff0c7; color: #694900; }
+.status-push { background: #e5e5f7; color: #33336b; }
+.watchlist-grid { margin-top: 1rem; }
+.watch-card { display: flex; flex-direction: column; gap: .8rem; }
+.watch-card-top { display: flex; justify-content: space-between; gap: .7rem; }
+.watch-card-top h2 { font-size: 1.3rem; margin: .35rem 0 .1rem; }
+.watch-card-top p { margin: 0; }
+.watch-card-top img { width: 76px; height: 90px; object-fit: cover; border-radius: 8px; background: var(--soft); }
+.watch-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; background: var(--soft); padding: .7rem; border-radius: 8px; }
+.watch-stats > div { display: flex; flex-direction: column; align-items: center; }
+.watch-stats strong { font-size: 1.1rem; }
+.watch-stats small { color: var(--muted); }
+.watch-scouting { display: flex; flex-direction: column; gap: .15rem; }
+.watch-scouting span, .watch-scouting small { color: var(--muted); }
+.watch-button-wrap { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.watch-button-wrap small { color: var(--muted); }
+.small-print { font-size: .85rem; }
+@media (max-width: 600px) {
+  .friend-code-card { align-items: flex-start; }
+  .friend-code-card > strong { width: 100%; }
+  .friend-row { align-items: flex-start; }
+}

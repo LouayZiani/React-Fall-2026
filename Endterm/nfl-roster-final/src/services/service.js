@@ -33,3 +33,17 @@ export const loadPredictions = (uid) => user.listPredictions(uid);
 export const makePrediction = (uid, data) => user.placePrediction(uid, data);
 export const removePrediction = (uid, id) => user.cancelPrediction(uid, id);
 export const settleGame = (uid, id, game) => user.settlePrediction(uid, id, game);
+
+
+// Friends, shared picks and player watchlist (Firestore)
+export const loadMyPublicProfile = (uid) => user.getMyPublicProfile(uid);
+export const findFriendByCode = (code) => user.findPublicProfileByCode(code);
+export const loadFriendships = (uid) => user.listFriendships(uid);
+export const requestFriend = (uid, targetUid) => user.sendFriendRequest(uid, targetUid);
+export const answerFriendRequest = (uid, id, accept) => user.respondToFriendRequest(uid, id, accept);
+export const loadFriendProfiles = (uids) => user.getPublicFriendProfiles(uids);
+export const loadFriendPicks = (friendUid) => user.listFriendSharedPredictions(friendUid);
+export const sharePick = (uid, prediction, enabled) => user.setPredictionShared(uid, prediction, enabled);
+export const loadWatchlist = (uid) => user.listWatchlist(uid);
+export const saveWatchlistPlayer = (uid, player) => user.addToWatchlist(uid, player);
+export const deleteWatchlistPlayer = (uid, playerId) => user.removeFromWatchlist(uid, playerId);

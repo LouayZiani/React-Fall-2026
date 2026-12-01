@@ -92,3 +92,10 @@ export const GRADE_MAX = 8;
 export const STARTING_COINS = 1000;
 export const MIN_STAKE = 10;
 export const PAYOUT_MULTIPLIER = 1.9; // win: stake x 1.9 back. loss: 0. tie: stake back.
+
+
+/** @typedef {{uid:string, friendCode:string, displayName:string}} PublicFriendProfile
+ * @typedef {{id:string, participants:string[], requesterUid:string, recipientUid:string, status:'pending'|'accepted'|'declined', createdAt:number, updatedAt:number}} Friendship
+ * @typedef {{id:string, gameId:string, kickoff:string, home:Object, away:Object, pickSide:'home'|'away', status:'pending'|'won'|'lost'|'push', finalScore:Object|null, createdAt:number, settledAt:number|null}} SharedPrediction
+ * @typedef {{id:string, playerId:string, playerName:string, playerTeam:string, playerPosition:string, jerseyNumber:number, addedAt:number, note:string}} WatchlistEntry
+ */

@@ -72,6 +72,8 @@ function NavBar() {
             user ? (
               <>
                 <NavLink to="/predictions" onClick={closeMenu}>Predictions</NavLink>
+                <NavLink to="/friends" onClick={closeMenu}>Friends</NavLink>
+                <NavLink to="/watchlist" onClick={closeMenu}>Watchlist</NavLink>
                 <NavLink to="/scouting" onClick={closeMenu}>Scouting</NavLink>
                 <NavLink className="nav-profile" to="/profile" onClick={closeMenu}>
                   {team && <TeamLogo team={team} size={24} disc />} Profile

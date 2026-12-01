@@ -29,6 +29,8 @@ const Predictions = lazy(() => import('./pages/Predictions'));
 const ScoutingList = lazy(() => import('./pages/ScoutingList'));
 const ScoutingForm = lazy(() => import('./pages/ScoutingForm'));
 const ScoutingDetail = lazy(() => import('./pages/ScoutingDetail'));
+const Friends = lazy(() => import('./pages/Friends'));
+const Watchlist = lazy(() => import('./pages/Watchlist'));
 
 function App() {
   return (
@@ -52,6 +54,8 @@ function App() {
           <Route element={<TeamGate />}>
             <Route path="profile" element={<Profile />} />
             <Route path="predictions" element={<Predictions />} />
+          <Route path="friends" element={<Friends />} />
+          <Route path="watchlist" element={<Watchlist />} />
             <Route path="scouting">
               <Route index element={<ScoutingList />} />
               <Route path="new" element={<ScoutingForm />} />

@@ -6,6 +6,7 @@ import { teamSlug } from '../constants';
 import { teamByName } from '../data/nflTeams';
 import { useAuth } from '../context/AuthContext';
 import PlayerReports from '../components/PlayerReports';
+import WatchPlayerButton from '../components/WatchPlayerButton';
 import TeamLogo from '../components/TeamLogo';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import StatusMessage from '../components/StatusMessage';
@@ -97,6 +98,8 @@ function PlayerProfile({ id }) {
         {teamByName(player.team) && <TeamLogo team={teamByName(player.team)} size={48} />}
         {player.name}
       </h1>
+
+      {user && <div className="detail-actions"><WatchPlayerButton player={player} /></div>}
 
       <div className="detail-body">
         <div>
