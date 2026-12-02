@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /fanCards/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validCard() {
+        let data = request.resource.data;
+        let ids = ['rudolph', 'dasher', 'dancer', 'prancer', 'vixen',
+                   'comet', 'cupid', 'donner', 'blitzen'];
+        return data.keys().hasAll(['vote', 'ranking', 'best']) &&
+               data.keys().hasOnly(['vote', 'ranking', 'best']) &&
+               data.vote in [null, 'goat', 'merchant'] &&
+               data.ranking is list && data.ranking.size() == 9 &&
+               data.ranking.hasAll(ids) &&
+               data.best is int && data.best >= 0 && data.best <= 12;
+      }
+      allow get, delete: if owner();
+      allow create, update: if owner() && validCard();
+    }
+  }
+}

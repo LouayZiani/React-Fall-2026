@@ -1,0 +1,74 @@
+[
+  {
+    "id": "rudolph",
+    "name": "Rudolph",
+    "role": "The fog merchant. The GOAT. Both can be true.",
+    "strength": "Big aah red nose. Turned a weather forecast into a legacy.",
+    "weakness": "None. Bro is literally built for the plot.",
+    "rating": 99
+  },
+  {
+    "id": "dasher",
+    "name": "Dasher",
+    "role": "Pace merchant",
+    "strength": "Fast as hell. Unfortunately, into the wrong chimney.",
+    "weakness": "Can outrun everyone except the allegations.",
+    "rating": 87
+  },
+  {
+    "id": "dancer",
+    "name": "Dancer",
+    "role": "Emote specialist",
+    "strength": "Hit a clean griddy while Rudolph did all the work.",
+    "weakness": "Dancing does not improve visibility, bestie.",
+    "rating": 85
+  },
+  {
+    "id": "prancer",
+    "name": "Prancer",
+    "role": "Main character syndrome",
+    "strength": "Insane entrance. Zero directions.",
+    "weakness": "Stopped the sleigh to fix his camera angle.",
+    "rating": 83
+  },
+  {
+    "id": "vixen",
+    "name": "Vixen",
+    "role": "Tactical yapper",
+    "strength": "Has a 40-slide plan for every flight.",
+    "weakness": "The plan is “follow the red dot”.",
+    "rating": 82
+  },
+  {
+    "id": "comet",
+    "name": "Comet",
+    "role": "Speedrun enjoyer",
+    "strength": "Arrives before you finish the address.",
+    "weakness": "At the wrong house. But quickly.",
+    "rating": 80
+  },
+  {
+    "id": "cupid",
+    "name": "Cupid",
+    "role": "Team chemistry merchant",
+    "strength": "The group chat has never been this active.",
+    "weakness": "Tried to ship Santa with the GPS voice.",
+    "rating": 79
+  },
+  {
+    "id": "donner",
+    "name": "Donner",
+    "role": "Volume over value",
+    "strength": "Yells “WE GOT THIS” with terrifying confidence.",
+    "weakness": "Cannot explain what “this” is.",
+    "rating": 77
+  },
+  {
+    "id": "blitzen",
+    "name": "Blitzen",
+    "role": "Pure chaos. No patch notes.",
+    "strength": "Nobody can predict his next move.",
+    "weakness": "Including him.",
+    "rating": 76
+  }
+]

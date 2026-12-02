@@ -1,0 +1,24 @@
+{
+  "id": "/funland/",
+  "name": "Funland | BUT IT WAS FOGGY.",
+  "short_name": "Funland",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#c0fa45",
+  "icons": [
+    {
+      "src": "nose-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "nose-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
